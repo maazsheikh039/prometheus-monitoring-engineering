@@ -1,0 +1,44 @@
+{
+"dashboard": {
+"id": null,
+"uid": "k8s-pod-workloads-lab10",
+"title": "K8s Pod CPU and Memory Working Set",
+"tags": ["kubernetes", "pods", "lab10"],
+"timezone": "browser",
+"refresh": "30s",
+"time": {
+  "from": "now-1h",
+  "to": "now"
+},
+"schemaVersion": 39,
+"panels": [
+  {
+    "id": 1,
+    "type": "timeseries",
+    "title": "Per-Pod CPU Usage (Cores)",
+    "gridPos": {"h": 9, "w": 12, "x": 0, "y": 0},
+    "datasource": {"type": "prometheus", "uid": ""},
+    "targets": [
+      {
+        "refId": "A",
+        "expr": "sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{container!=\"\",pod!=\"\"}[2m]))"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "type": "timeseries",
+    "title": "Per-Pod Memory Working Set (Bytes)",
+    "gridPos": {"h": 9, "w": 12, "x": 12, "y": 0},
+    "datasource": {"type": "prometheus", "uid": ""},
+    "targets": [
+      {
+        "refId": "A",
+        "expr": "sum by (namespace, pod) (container_memory_working_set_bytes{container!=\"\",pod!=\"\"})"
+      }
+    ]
+  }
+]
+},
+"overwrite": true
+}

@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+name: progrium-stress-workload
+namespace: monitoring
+spec:
+replicas: 2
+selector:
+matchLabels:
+  app: progrium-stress
+template:
+metadata:
+  labels:
+    app: progrium-stress
+spec:
+  containers:
+    - name: stress
+      image: progrium/stress
+      args: ["--cpu", "1", "--vm", "1", "--vm-bytes", "128M"]
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 256Mi

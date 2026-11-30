@@ -1,0 +1,37 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+name: custom-k8s-observability-rules
+namespace: monitoring
+labels:
+release: kps
+spec:
+groups:
+- name: kubernetes-workload-and-node-alerts
+  rules:
+    - alert: PodCrashLooping
+      expr: increase(kube_pod_container_status_restarts_total{namespace!="kube-system"}[15m]) > 0 and kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"} == 1
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is CrashLoopBackOff"
+        description: "Container {{ $labels.container }} in pod {{ $labels.pod }} (namespace {{ $labels.namespace }}) is restarting in CrashLoopBackOff."
+
+    - alert: NodeMemoryPressureHigh
+      expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 80
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Node {{ $labels.instance }} memory usage above 80%"
+        description: "Memory utilization on node {{ $labels.instance }} is {{ printf \"%.1f\" $value }}%, exceeding the 80% threshold."
+
+    - alert: PodNotRunningTooLong
+      expr: kube_pod_status_phase{phase!~"Running|Succeeded"} == 1
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} not Running for >5m"
+        description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has remained in phase {{ $labels.phase }} for more than 5 minutes."

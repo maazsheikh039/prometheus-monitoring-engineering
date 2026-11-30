@@ -1,0 +1,57 @@
+{
+"dashboard": {
+"id": null,
+"uid": "k8s-cluster-overview-lab10",
+"title": "K8s Cluster Resource Overview",
+"tags": ["kubernetes", "cluster", "lab10"],
+"timezone": "browser",
+"refresh": "30s",
+"time": {
+  "from": "now-1h",
+  "to": "now"
+},
+"schemaVersion": 39,
+"panels": [
+  {
+    "id": 1,
+    "type": "timeseries",
+    "title": "Cluster-Wide CPU Utilization (%)",
+    "gridPos": {"h": 8, "w": 8, "x": 0, "y": 0},
+    "datasource": {"type": "prometheus", "uid": ""},
+    "targets": [
+      {
+        "refId": "A",
+        "expr": "100 - (avg(irate(node_cpu_seconds_total{mode=\"idle\"}[2m])) * 100)"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "type": "timeseries",
+    "title": "Cluster-Wide Memory Utilization (%)",
+    "gridPos": {"h": 8, "w": 8, "x": 8, "y": 0},
+    "datasource": {"type": "prometheus", "uid": ""},
+    "targets": [
+      {
+        "refId": "A",
+        "expr": "(1 - (sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes))) * 100"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "type": "timeseries",
+    "title": "Pods per Namespace",
+    "gridPos": {"h": 8, "w": 8, "x": 16, "y": 0},
+    "datasource": {"type": "prometheus", "uid": ""},
+    "targets": [
+      {
+        "refId": "A",
+        "expr": "sum by (namespace) (kube_pod_info)"
+      }
+    ]
+  }
+]
+},
+"overwrite": true
+}
