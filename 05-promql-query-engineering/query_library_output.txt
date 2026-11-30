@@ -1,0 +1,9 @@
+
+========================================
+CATEGORY: CPU
+========================================
+- CPU Utilization Percentage
+  File "<string>", line 6
+    print('  Values: [empty result set]')
+    ^
+IndentationError: expected an indented block after 'if' statement on line 5
