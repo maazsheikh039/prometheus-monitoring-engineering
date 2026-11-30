@@ -1,0 +1,38 @@
+groups:
+- name: batch_jobs
+rules:
+  - alert: BatchJobFailed
+    expr: batch_job_status == 0
+    for: 0m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Batch job {{ $labels.job }} failed"
+      description: "Batch job {{ $labels.job }} on instance {{ $labels.instance }} has failed"
+
+  - alert: BatchJobHighErrorRate
+    expr: batch_job_errors_total / batch_job_records_processed_total > 0.1
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High error rate in batch job {{ $labels.job }}"
+      description: "Batch job {{ $labels.job }} has an error rate above 10 percent"
+
+  - alert: BatchJobNotRunRecently
+    expr: time() - batch_job_last_success_unixtime > 86400
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Batch job {{ $labels.job }} hasn't run recently"
+      description: "Batch job {{ $labels.job }} last successful run was {{ $value }} seconds ago"
+
+  - alert: MaintenanceTasksFailed
+    expr: maintenance_tasks_failed_total > 0
+    for: 0m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Maintenance tasks failed"
+      description: "{{ $value }} maintenance tasks failed on {{ $labels.instance }}"
