@@ -1,0 +1,24 @@
+groups:
+  - name: node_base
+    interval: 15s
+    rules:
+      - record: node:cpu_utilization:rate5m
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+
+      - record: node:memory_utilization:ratio
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes
+
+      - record: node:disk_utilization:ratio
+        expr: 1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})
+
+      - record: node:network_throughput:rate5m_bytes
+        expr: sum by (instance, device) (rate(node_network_receive_bytes_total{device!="lo"}[5m]) + rate(node_network_transmit_bytes_total{device!="lo"}[5m]))
+
+  - name: node_composite
+    interval: 30s
+    rules:
+      - record: node:system_pressure:score
+        expr: (0.40 * node:cpu_utilization:rate5m) + (0.35 * (node:memory_utilization:ratio * 100)) + (0.25 * (node:disk_utilization:ratio * 100))
+
+      - record: node:network_throughput:rate5m_mbps
+        expr: (node:network_throughput:rate5m_bytes * 8) / 1000000
