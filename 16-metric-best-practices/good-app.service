@@ -1,0 +1,12 @@
+[Unit]
+Description=Compliant Flask Metric App (Port 5001)
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/metric-lab/apps
+ExecStart=/usr/bin/python3 /home/ubuntu/metric-lab/apps/good_app.py
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

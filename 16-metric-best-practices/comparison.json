@@ -1,0 +1,63 @@
+{
+"id": null,
+"uid": "metric-best-practices-lab16",
+"title": "Lab 16: Metric Cardinality & SLO Comparison",
+"tags": ["prometheus", "cardinality", "lab16"],
+"timezone": "browser",
+"schemaVersion": 39,
+"refresh": "15s",
+"panels": [
+{
+  "id": 1,
+  "type": "timeseries",
+  "title": "Request rate (compliant)",
+  "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+  "targets": [
+    {
+      "refId": "A",
+      "expr": "sum(myapp:http_request_rate5m_by_handler) by (handler)"
+    }
+  ]
+},
+{
+  "id": 2,
+  "type": "stat",
+  "title": "Error ratio (compliant)",
+  "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+  "targets": [
+    {
+      "refId": "A",
+      "expr": "myapp:http_error_ratio5m"
+    }
+  ]
+},
+{
+  "id": 3,
+  "type": "bargauge",
+  "title": "Series count comparison",
+  "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+  "targets": [
+    {
+      "refId": "A",
+      "expr": "count({job=\"bad-app\"})"
+    },
+    {
+      "refId": "B",
+      "expr": "count({job=\"good-app\"})"
+    }
+  ]
+},
+{
+  "id": 4,
+  "type": "timeseries",
+  "title": "P95 request latency",
+  "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+  "targets": [
+    {
+      "refId": "A",
+      "expr": "histogram_quantile(0.95, sum(rate(myapp_http_request_duration_seconds_bucket[5m])) by (le, handler))"
+    }
+  ]
+}
+]
+}

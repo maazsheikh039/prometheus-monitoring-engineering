@@ -1,0 +1,30 @@
+groups:
+- name: myapp_slo_alerts
+interval: 15s
+rules:
+  - alert: HighErrorRate
+    expr: myapp:http_error_ratio5m{job="good-app"} > 0.05
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High 5xx error rate on good-app"
+      description: "5m error ratio is {{ $value | humanizePercentage }} (threshold: >5%)."
+
+  - alert: HighMemoryUsage
+    expr: myapp_memory_usage_ratio{job="good-app"} > 0.85
+    for: 5m
+    labels:
+      severity: critical
+    annotations:
+      summary: "High host memory usage ratio on good-app"
+      description: "Memory usage ratio is {{ $value | humanizePercentage }} (threshold: >85%)."
+
+  - alert: ApplicationDown
+    expr: up{job="good-app"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Compliant application (good-app) is unreachable"
+      description: "Target good-app up state is {{ $value }} for more than 1 minute."

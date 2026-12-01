@@ -1,0 +1,18 @@
+groups:
+- name: myapp_recording_rules
+interval: 15s
+rules:
+  - record: myapp:http_request_rate5m_by_handler
+    expr: sum by (handler) (rate(myapp_http_requests_total{job="good-app"}[5m]))
+
+  - record: myapp:http_error_ratio5m
+    expr: |
+      (
+        sum(rate(myapp_http_requests_total{job="good-app",status_code=~"5.."}[5m]))
+        or vector(0)
+      )
+      /
+      clamp_min(sum(rate(myapp_http_requests_total{job="good-app"}[5m])), 1e-9)
+
+  - record: myapp:disk_usage_gib
+    expr: myapp_disk_usage_bytes{job="good-app"} / 1073741824

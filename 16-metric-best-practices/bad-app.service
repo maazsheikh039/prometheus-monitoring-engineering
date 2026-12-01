@@ -1,0 +1,12 @@
+[Unit]
+Description=Non-Compliant Flask Metric App (Port 5000)
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/metric-lab/apps
+ExecStart=/usr/bin/python3 /home/ubuntu/metric-lab/apps/bad_app.py
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
