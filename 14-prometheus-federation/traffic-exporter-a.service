@@ -1,0 +1,17 @@
+[Unit]
+Description=Synthetic Traffic Exporter - Cluster A
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=prometheus
+Group=prometheus
+Type=simple
+Restart=on-failure
+Environment=EXPORTER_PORT=8080
+Environment=EXPORTER_SEED=101
+Environment=TICK_INTERVAL=0
+ExecStart=/usr/bin/python3 /opt/traffic-exporter/traffic_exporter.py
+
+[Install]
+WantedBy=multi-user.target
