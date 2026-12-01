@@ -1,0 +1,55 @@
+groups:
+- name: cpu_alerts
+rules:
+  - alert: HighCPUUsage
+    expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+    for: 2m
+    labels:
+      severity: warning
+      service: system
+    annotations:
+      summary: "High CPU usage on {{ $labels.instance }}"
+      description: "CPU usage is {{ $value | printf \"%.1f\" }}%, above the 80% threshold for over 2 minutes."
+
+  - alert: CriticalCPUUsage
+    expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 95
+    for: 1m
+    labels:
+      severity: critical
+      service: system
+    annotations:
+      summary: "Critical CPU usage on {{ $labels.instance }}"
+      description: "CPU usage is {{ $value | printf \"%.1f\" }}%, above the 95% threshold for over 1 minute."
+
+- name: composite_alerts
+rules:
+  - alert: SystemUnderStress
+    expr: |
+      (
+        100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 70
+      )
+      and
+      (
+        (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 70
+      )
+    for: 3m
+    labels:
+      severity: warning
+      service: system
+      alert_type: composite
+    annotations:
+      summary: "System under stress on {{ $labels.instance }}"
+      description: "Both CPU and memory usage have exceeded 70% simultaneously for more than 3 minutes on {{ $labels.instance }}."
+
+- name: predictive_alerts
+rules:
+  - alert: DiskSpaceRunningOut
+    expr: predict_linear(node_filesystem_avail_bytes{fstype!="tmpfs"}[6h], 86400) < 0
+    for: 10m
+    labels:
+      severity: warning
+      service: storage
+      alert_type: predictive
+    annotations:
+      summary: "Disk space exhaustion predicted on {{ $labels.instance }}"
+      description: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is projected to run out of space within 24 hours based on the current 6-hour usage trend."

@@ -1,0 +1,59 @@
+global:
+resolve_timeout: 5m
+
+route:
+group_by: ['alertname', 'instance']
+group_wait: 30s
+group_interval: 10s
+repeat_interval: 12h
+receiver: 'default'
+routes:
+- match:
+    alert_type: predictive
+  receiver: 'capacity-planning'
+  repeat_interval: 6h
+
+- match:
+    severity: critical
+  receiver: 'critical-team'
+  group_wait: 5s
+  repeat_interval: 5m
+
+- match:
+    severity: warning
+  receiver: 'warning-team'
+  repeat_interval: 2h
+
+receivers:
+- name: 'default'
+webhook_configs:
+  - url: 'http://localhost:5001/alerts'
+    send_resolved: true
+
+- name: 'critical-team'
+webhook_configs:
+  - url: 'http://localhost:5001/critical'
+    send_resolved: true
+
+- name: 'warning-team'
+webhook_configs:
+  - url: 'http://localhost:5001/warning'
+    send_resolved: true
+
+- name: 'capacity-planning'
+webhook_configs:
+  - url: 'http://localhost:5001/capacity'
+    send_resolved: true
+
+inhibit_rules:
+- source_match:
+  severity: 'critical'
+target_match:
+  severity: 'warning'
+equal: ['instance']
+
+- source_match:
+  alert_type: 'composite'
+target_match:
+  alert_type: 'predictive'
+equal: ['instance']
