@@ -1,0 +1,65 @@
+groups:
+- name: jenkins_alerts
+rules:
+  - alert: JenkinsDown
+    expr: up{job="jenkins"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Jenkins is down"
+      description: "Jenkins has been down for more than 1 minute."
+
+  - alert: JenkinsBuildFailure
+    expr: increase(jenkins_builds_failed_total[5m]) > 0
+    for: 0m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Jenkins build failed"
+      description: "A Jenkins build has failed in the last 5 minutes."
+
+  - alert: JenkinsHighBuildDuration
+    expr: jenkins_builds_duration_milliseconds_summary{quantile="0.5"} > 300000
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Jenkins build taking too long"
+      description: "Jenkins build duration is above 5 minutes."
+
+  - alert: JenkinsQueueBacklog
+    expr: jenkins_queue_size_value > 5
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Jenkins queue backlog"
+      description: "Jenkins has more than 5 jobs in queue."
+
+  - alert: JenkinsExecutorUtilization
+    expr: (jenkins_executor_in_use_value / jenkins_executor_count_value) > 0.8
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High Jenkins executor utilization"
+      description: "Jenkins executor utilization is above 80%."
+
+  - alert: LowDeploymentSuccessRate
+    expr: deployment_success_rate < 90
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Low deployment success rate"
+      description: "Deployment success rate is below 90% for 2 minutes."
+
+  - alert: HighDeploymentResponseTime
+    expr: deployment_response_time > 1.5
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High deployment response time"
+      description: "Deployment response time is above 1.5 seconds."
