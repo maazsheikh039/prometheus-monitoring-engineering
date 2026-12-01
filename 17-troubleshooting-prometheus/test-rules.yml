@@ -1,0 +1,18 @@
+groups:
+  - name: test-rules
+    rules:
+      - alert: HighCPUUsage
+        expr: cpu_usage > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected"
+
+      - alert: ValidMatcherRule
+        expr: up{job=~".+"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Target is down"

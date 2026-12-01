@@ -1,0 +1,13 @@
+global:
+scrape_interval: 15s
+evaluation_interval: 15s
+
+scrape_configs:
+- job_name: 'prometheus'
+static_configs:
+- targets: ['localhost:9090']
+# Missing closing bracket and invalid indentation
+- job_name: 'broken-job'
+static_configs
+- targets: ['localhost:9100'
+scrape_interval: invalid_value
